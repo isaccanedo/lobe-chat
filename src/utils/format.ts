@@ -14,9 +14,12 @@ export const formatSize = (bytes: number, fractionDigits: number = 1): string =>
   } else if (kbSize < 1_048_576) {
     const mbSize = kbSize / 1024;
     return `${mbSize.toFixed(fractionDigits)} MB`;
-  } else {
+  } else if (kbSize < 1_073_741_824) {
     const gbSize = kbSize / 1_048_576;
     return `${gbSize.toFixed(fractionDigits)} GB`;
+  } else {
+    const tbSize = kbSize / 1_073_741_824;
+    return `${tbSize.toFixed(fractionDigits)} TB`;
   }
 };
 
@@ -41,8 +44,12 @@ export const formatSpeed = (byte: number, fractionDigits = 2) => {
     word = (byte / 1024 / 1024).toFixed(fractionDigits) + ' MB/s';
   }
   // GB
-  else {
+  else if (byte / 1024 / 1024 / 1024 <= 1000) {
     word = (byte / 1024 / 1024 / 1024).toFixed(fractionDigits) + ' GB/s';
+  }
+  // TB
+  else {
+    word = (byte / 1024 / 1024 / 1024 / 1024).toFixed(fractionDigits) + ' TB/s';
   }
 
   return word;
@@ -56,8 +63,10 @@ export const formatTime = (timeInSeconds: number): string => {
     return `${timeInSeconds.toFixed(1)} s`;
   } else if (timeInSeconds < 3600) {
     return `${(timeInSeconds / 60).toFixed(1)} min`;
-  } else {
+  } else if (timeInSeconds < 86400) {
     return `${(timeInSeconds / 3600).toFixed(2)} h`;
+  } else {
+    return `${(timeInSeconds / 86400).toFixed(2)} d`;
   }
 };
 
@@ -65,13 +74,16 @@ export const formatShortenNumber = (num: any) => {
   if (!num && num !== 0) return '--';
   if (!isNumber(num)) return num;
 
+  // Handle Infinity and NaN
+  if (!Number.isFinite(num)) return '--';
+
   // 使用Intl.NumberFormat来添加千分号
   const formattedWithComma = new Intl.NumberFormat('en-US').format(num);
 
   // 格式化为 K 或 M
-  if (num >= 10_000_000) {
+  if (Math.abs(num) >= 10_000_000) {
     return (num / 1_000_000).toFixed(1) + 'M';
-  } else if (num >= 10_000) {
+  } else if (Math.abs(num) >= 10_000) {
     return (num / 1000).toFixed(1) + 'K';
   } else if (num === 0) {
     return 0;
