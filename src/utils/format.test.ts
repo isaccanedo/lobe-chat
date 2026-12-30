@@ -37,6 +37,11 @@ describe('format', () => {
       expect(formatSize(1610612736)).toBe('1.5 GB');
     });
 
+    it('should format bytes to TB correctly', () => {
+      expect(formatSize(1099511627776)).toBe('1.0 TB');
+      expect(formatSize(2199023255552)).toBe('2.0 TB');
+    });
+
     it('should handle edge cases', () => {
       expect(formatSize(0)).toBe('0.0 KB');
       expect(formatSize(1023)).toBe('1.0 KB');
@@ -69,6 +74,11 @@ describe('format', () => {
       expect(formatSpeed(10485760 * 1024)).toBe('10.00 GB/s');
     });
 
+    it('should format speed in TB/s correctly', () => {
+      expect(formatSpeed(1099511627776)).toBe('1.00 TB/s');
+      expect(formatSpeed(2199023255552)).toBe('2.00 TB/s');
+    });
+
     it('should handle edge cases', () => {
       expect(formatSpeed(0)).toBe('0.00 Byte/s');
       expect(formatSpeed(1000 * 1024)).toBe('1000.00 KB/s');
@@ -93,6 +103,12 @@ describe('format', () => {
     it('should format time in minutes correctly', () => {
       expect(formatTime(60)).toBe('1.0 min');
       expect(formatTime(3599)).toBe('60.0 min');
+    });
+
+    it('should format time in days correctly', () => {
+      expect(formatTime(86400)).toBe('1.00 d');
+      expect(formatTime(172800)).toBe('2.00 d');
+      expect(formatTime(432000)).toBe('5.00 d');
     });
 
     it('should format time in hours correctly', () => {
@@ -138,6 +154,17 @@ describe('format', () => {
       expect(formatShortenNumber(10000000)).toBe('10.0M');
       expect(formatShortenNumber(123456789)).toBe('123.5M');
       expect(formatShortenNumber(9876543210)).toBe('9876.5M');
+    });
+
+    it('should handle Infinity and NaN gracefully', () => {
+      expect(formatShortenNumber(Infinity)).toBe('--');
+      expect(formatShortenNumber(-Infinity)).toBe('--');
+      expect(formatShortenNumber(NaN)).toBe('--');
+    });
+
+    it('should handle negative numbers correctly', () => {
+      expect(formatShortenNumber(-5000)).toBe('-5,000');
+      expect(formatShortenNumber(-50000)).toBe('-50.0K');
     });
   });
 
